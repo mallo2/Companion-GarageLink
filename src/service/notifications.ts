@@ -13,7 +13,7 @@ function createPushTokenError(error: unknown) {
     message.includes("FirebaseApp is not initialized")
   ) {
     return new Error(
-      "Firebase is missing from this Android build. Add google-services.json, set android.googleServicesFile, then rebuild the development client.",
+      "Firebase is missing from this Android build. Add google-services.json to the project root, then rebuild the development client.",
     );
   }
 

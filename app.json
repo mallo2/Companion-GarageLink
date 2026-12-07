@@ -1,15 +1,23 @@
 {
   "expo": {
-    "name": "Companion-GarageLink",
+    "name": "GarageLink",
     "slug": "Companion-GarageLink",
     "version": "1.0.0",
+    "scheme": "garagelink",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#050711",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mallo2.CompanionGarageLink",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.mallo2.CompanionGarageLink",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -18,7 +26,29 @@
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "backgroundColor": "#050711"
+    },
+    "plugins": [
+      "./plugins/withGarageApi",
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "151475d0-28ab-49ef-9788-9a5b775a6285"
+      }
     }
   }
 }

@@ -30,7 +30,16 @@
     "ios": "expo start --ios --port 3000",
     "web": "expo start --web --port 3000",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo"
+  },
+  "devDependencies": {
+    "@types/jest": "^30",
+    "jest": "^30",
+    "jest-expo": "~58.0.16"
+  }
 }

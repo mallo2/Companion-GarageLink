@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import React, { PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
 import { Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -48,7 +48,7 @@ export function Screen({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          onRefresh ? (
+          !web && onRefresh ? (
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}

@@ -1,5 +1,1 @@
-import { DashboardScreen } from "../screens/DashboardScreen";
-
-export default function DashboardRoute() {
-  return <DashboardScreen />;
-}
+export { DashboardScreen as default } from "../features/dashboard/DashboardScreen";

@@ -1,0 +1,70 @@
+import { isJsonObject, requestJson } from "./http";
+
+export const PARTICLE_CHANNELS = ["ufp", "fp", "p"] as const;
+export type ParticleChannel = (typeof PARTICLE_CHANNELS)[number];
+export type ParticlesReading = Record<ParticleChannel, number>;
+
+export type HistoryReading<T> = {
+  value: T;
+  time: string | null;
+};
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function parseTemperature(payload: unknown): number | null {
+  return isJsonObject(payload) && isFiniteNumber(payload.temperature)
+    ? payload.temperature
+    : null;
+}
+
+function parseParticles(payload: unknown): ParticlesReading | null {
+  if (!isJsonObject(payload)) return null;
+  const { ufp, fp, p } = payload;
+  return isFiniteNumber(ufp) && isFiniteNumber(fp) && isFiniteNumber(p)
+    ? { ufp, fp, p }
+    : null;
+}
+
+function parseHistory<T>(
+  payload: unknown,
+  key: string,
+  parseReading: (value: unknown) => T | null,
+): HistoryReading<T>[] {
+  if (!isJsonObject(payload)) throw new Error("Invalid sensor history.");
+  const entries = payload[key];
+  if (entries == null) return [];
+  if (!Array.isArray(entries)) throw new Error("Invalid sensor history.");
+  const history: HistoryReading<T>[] = [];
+  for (const entry of entries) {
+    const value = parseReading(entry);
+    if (value === null) continue;
+    const time = isJsonObject(entry) && typeof entry.time === "string" ? entry.time.trim() : "";
+    history.push({
+      value,
+      time: time.includes("T") && Number.isFinite(Date.parse(time)) ? time : null,
+    });
+  }
+  return history;
+}
+
+export async function getTemperature(signal?: AbortSignal) {
+  const payload = await requestJson("/temperature", { signal, allowNotFound: true });
+  return parseTemperature(payload);
+}
+
+export async function getTemperatureHistory(signal?: AbortSignal) {
+  const payload = await requestJson("/temperature/history", { signal });
+  return parseHistory(payload, "temperatureValues", parseTemperature);
+}
+
+export async function getParticles(signal?: AbortSignal) {
+  const payload = await requestJson("/particle", { signal, allowNotFound: true });
+  return parseParticles(payload);
+}
+
+export async function getParticlesHistory(signal?: AbortSignal) {
+  const payload = await requestJson("/particle/history", { signal });
+  return parseHistory(payload, "particleValues", parseParticles);
+}

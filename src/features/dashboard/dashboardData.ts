@@ -12,6 +12,14 @@ import { getTools, type GarageTool } from "../../api/tools";
 export const DASHBOARD_REFRESH_INTERVAL_MS = 2000;
 export type ReadingStatus = "simulated" | "offline" | "live";
 
+export function getReadingStatus(
+  demoMode: boolean,
+  error: string | null,
+): ReadingStatus {
+  if (demoMode) return "simulated";
+  return error ? "offline" : "live";
+}
+
 export type DashboardData = {
   health: HealthStatus;
   temperature: number | null;

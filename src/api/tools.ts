@@ -5,14 +5,14 @@ export type GarageTool = {
   present: boolean | null;
 };
 
-const PRESENT_STATES = ["present", "in", "available", "home", "detected"];
-const ABSENT_STATES = ["absent", "out", "unavailable"];
+const PRESENT_STATES = new Set(["present", "in", "available", "home", "detected"]);
+const ABSENT_STATES = new Set(["absent", "out", "unavailable"]);
 
 function parseToolPresence(value: unknown): boolean | null {
   if (typeof value !== "string") return null;
   const state = value.trim().toLowerCase();
-  if (PRESENT_STATES.includes(state)) return true;
-  if (ABSENT_STATES.includes(state)) return false;
+  if (PRESENT_STATES.has(state)) return true;
+  if (ABSENT_STATES.has(state)) return false;
   return null;
 }
 

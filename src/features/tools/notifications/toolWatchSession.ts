@@ -14,10 +14,16 @@ export const EMPTY_TOOL_WATCH_STATE: ToolWatchState = {
   pendingTools: new Set(),
 };
 
+export type ToolWatchSession = {
+  restore: () => Promise<void>;
+  toggle: (toolName: string) => Promise<"denied" | undefined>;
+  stop: () => void;
+};
+
 export function startToolWatchSession(
   notifications: ToolNotifications,
   onChange: (state: ToolWatchState) => void,
-) {
+): ToolWatchSession {
   const controller = new AbortController();
   const { signal } = controller;
   let watchedTools = new Set<string>();

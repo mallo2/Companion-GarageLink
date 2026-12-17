@@ -7,16 +7,16 @@ export type HealthStatus = {
   arduino: HealthState;
 };
 
-const HEALTHY_STATES = ["OK", "UP", "ONLINE", "CONNECTED", "HEALTHY"];
-const UNHEALTHY_STATES = ["DOWN", "KO", "OFFLINE", "DISCONNECTED", "ERROR"];
+const HEALTHY_STATES = new Set(["OK", "UP", "ONLINE", "CONNECTED", "HEALTHY"]);
+const UNHEALTHY_STATES = new Set(["DOWN", "KO", "OFFLINE", "DISCONNECTED", "ERROR"]);
 
 function normalizeHealthState(value: unknown): HealthState {
   if (typeof value === "boolean") return value ? "OK" : "DOWN";
   if (typeof value !== "string") return "UNKNOWN";
 
   const state = value.trim().toUpperCase();
-  if (HEALTHY_STATES.includes(state)) return "OK";
-  if (UNHEALTHY_STATES.includes(state)) return "DOWN";
+  if (HEALTHY_STATES.has(state)) return "OK";
+  if (UNHEALTHY_STATES.has(state)) return "DOWN";
   return "UNKNOWN";
 }
 
@@ -33,8 +33,8 @@ function parseHealth(payload: unknown): HealthStatus {
   }
 
   if (typeof payload === "string") {
-    const server = payload.match(/server\s*[:=]\s*([a-z]+)/i);
-    const arduino = payload.match(/arduino\s*[:=]\s*([a-z]+)/i);
+    const server = new RegExp(/server\s*[:=]\s*([a-z]+)/i).exec(payload);
+    const arduino = new RegExp(/arduino\s*[:=]\s*([a-z]+)/i).exec(payload);
 
     if (server || arduino) {
       return {

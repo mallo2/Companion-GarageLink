@@ -17,6 +17,7 @@ export const colors = {
   primarySurface: "rgba(99, 102, 241, 0.16)",
   cyan: "#67E8F9",
   cyanSurface: "rgba(103, 232, 249, 0.12)",
+  cyanBorder: "rgba(103, 232, 249, 0.18)",
 
   text: "#F8FAFC",
   textSoft: "#D8DEEC",
@@ -28,6 +29,7 @@ export const colors = {
   successBorder: "rgba(94, 230, 177, 0.28)",
   warning: "#F7C873",
   warningSurface: "rgba(247, 200, 115, 0.12)",
+  warningBorder: "rgba(247, 200, 115, 0.28)",
   danger: "#FB7185",
   dangerSurface: "rgba(251, 113, 133, 0.12)",
   dangerBorder: "rgba(251, 113, 133, 0.30)",

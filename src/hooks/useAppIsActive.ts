@@ -15,6 +15,6 @@ function getServerSnapshot() {
   return true;
 }
 
-export function useAppIsActive() {
+export function useAppIsActive(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

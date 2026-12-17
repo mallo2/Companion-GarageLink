@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { DASHBOARD_REFRESH_INTERVAL_MS, type DashboardData } from "./dashboardData";
-import { startDashboardPolling } from "./dashboardPolling";
+import { startDashboardPolling, type DashboardPollingSession } from "./dashboardPolling";
 import { createDemoData } from "./demoData";
 
 type LiveReadings = {
@@ -9,13 +9,22 @@ type LiveReadings = {
   error: string | null;
 };
 
+export type DashboardDataState = {
+  data: DashboardData | null;
+  error: string | null;
+  refreshing: boolean;
+  onRefresh: () => Promise<void>;
+  demoMode: boolean;
+  toggleDemoMode: () => void;
+};
+
 const EMPTY_LIVE_READINGS: LiveReadings = { data: null, error: null };
 
-export function useDashboardData(active: boolean) {
+export function useDashboardData(active: boolean): DashboardDataState {
   const [live, setLive] = useState(EMPTY_LIVE_READINGS);
   const [manualRefresh, setManualRefresh] = useState<Promise<void> | null>(null);
   const [demo, setDemo] = useState<{ step: number; startedAt: number } | null>(null);
-  const polling = useRef<ReturnType<typeof startDashboardPolling> | null>(null);
+  const polling = useRef<DashboardPollingSession | null>(null);
   const demoMode = demo !== null;
   const demoData = useMemo(
     () => (demo === null ? null : createDemoData(demo.step, demo.startedAt)),

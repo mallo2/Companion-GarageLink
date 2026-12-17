@@ -4,9 +4,14 @@ import {
 } from "./dashboardData";
 import type { DashboardData } from "./dashboardData";
 
+export type DashboardPollingSession = {
+  refresh: () => Promise<void>;
+  stop: () => void;
+};
+
 export function startDashboardPolling(
   onResult: (data: DashboardData | null) => void,
-) {
+): DashboardPollingSession {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let request: AbortController | undefined;

@@ -1,5 +1,5 @@
-import React, { PropsWithChildren } from "react";
-import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import type { PropsWithChildren } from "react";
+import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 
 import { glass, radii, shadows } from "../theme/theme";
 

@@ -1,10 +1,9 @@
-import React from "react";
 import {
   Platform,
   StyleSheet,
   Text,
-  TextProps,
-  TextStyle,
+  type TextProps,
+  type TextStyle,
 } from "react-native";
 
 const ANDROID_FONT_SCALE = 0.92;

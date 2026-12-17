@@ -12,6 +12,15 @@ import Svg, { Circle, Line, Path, Polygon, Polyline } from "react-native-svg";
 import type { HistoryReading } from "../../api/sensors";
 import { AppText } from "../../components/AppText";
 import { colors, spacing, typography } from "../../theme/theme";
+import {
+  CHART_INSET,
+  CHART_TICK_LENGTH,
+  getChartGuides,
+  getChartIndexFromX,
+  getChartIndexX,
+  getChartScale,
+  getChartValueY,
+} from "./chartMath";
 import { formatReading } from "./formatReading";
 
 type TrendChartProps = {
@@ -23,9 +32,6 @@ type TrendChartProps = {
   selectedIndex?: number;
   onSelect: (index: number) => void;
 };
-
-const INSET = 8;
-const TICK_LENGTH = 4;
 
 export function TrendChart({
   readings,
@@ -49,15 +55,15 @@ export function TrendChart({
   }
 
   const values = readings.map(({ value }) => value);
-  const minimum = Math.min(...values);
-  const maximum = Math.max(...values);
-  const flat = minimum === maximum;
-  const endX = width - INSET;
+  const scale = getChartScale(values);
+  const { minimum, maximum, flat } = scale;
+  const endX = width - CHART_INSET;
   const lastIndex = values.length - 1;
-  const svgHeight = height + TICK_LENGTH + 1;
-  const guides = flat ? [height / 2] : [INSET, height / 2, height - INSET];
+  const svgHeight = height + CHART_TICK_LENGTH + 1;
+  const guides = getChartGuides(height, flat);
 
-  const xForIndex = (index: number) => INSET + (index / lastIndex) * (endX - INSET);
+  const xForIndex = (index: number) => getChartIndexX(index, lastIndex, width);
+  const yForValue = (value: number) => getChartValueY(value, scale, height);
 
   function selectFromPress(event: GestureResponderEvent) {
     let plotWidth = width;
@@ -73,19 +79,12 @@ export function TrendChart({
       plotWidth = bounds.width;
       x = click.clientX - bounds.left;
     }
-    if (plotWidth <= 2 * INSET) return;
+    if (plotWidth <= 2 * CHART_INSET) return;
     if (!Number.isFinite(x)) {
       onSelect(selectedIndex ?? lastIndex);
       return;
     }
-    const fraction = Math.max(0, Math.min(1, (x - INSET) / (plotWidth - 2 * INSET)));
-    onSelect(Math.round(fraction * lastIndex));
-  }
-
-  function yForValue(value: number) {
-    if (flat) return height / 2;
-    const fraction = (maximum - value) / (maximum - minimum);
-    return INSET + fraction * (height - 2 * INSET);
+    onSelect(getChartIndexFromX(x, plotWidth, lastIndex));
   }
 
   const points = values
@@ -109,12 +108,12 @@ export function TrendChart({
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
       >
         <View style={{ height: svgHeight }}>
-          {width > 2 * INSET && (
+          {width > 2 * CHART_INSET && (
             <Svg width="100%" height={svgHeight} viewBox={`0 0 ${width} ${svgHeight}`}>
               {guides.map((guideY) => (
                 <Line
                   key={guideY}
-                  x1={INSET}
+                  x1={CHART_INSET}
                   x2={endX}
                   y1={guideY}
                   y2={guideY}
@@ -123,7 +122,7 @@ export function TrendChart({
                 />
               ))}
               <Polygon
-                points={`${INSET},${height} ${points} ${endX},${height}`}
+                points={`${CHART_INSET},${height} ${points} ${endX},${height}`}
                 fill={color}
                 fillOpacity={0.08}
               />
@@ -136,7 +135,7 @@ export function TrendChart({
                 strokeLinecap="round"
               />
               <Circle
-                cx={INSET}
+                cx={CHART_INSET}
                 cy={yForValue(values[0])}
                 r={2.5}
                 fill={colors.canvasElevated}
@@ -146,7 +145,7 @@ export function TrendChart({
               <Circle cx={endX} cy={latestY} r={7} fill={color} fillOpacity={0.2} />
               <Circle cx={endX} cy={latestY} r={3.5} fill={color} />
               <Path
-                d={`M ${INSET} ${height + TICK_LENGTH} V ${height} H ${endX} v ${TICK_LENGTH}`}
+                d={`M ${CHART_INSET} ${height + CHART_TICK_LENGTH} V ${height} H ${endX} v ${CHART_TICK_LENGTH}`}
                 fill="none"
                 stroke={colors.textFaint}
               />
@@ -155,7 +154,7 @@ export function TrendChart({
                   <Line
                     x1={xForIndex(selectedIndex)}
                     x2={xForIndex(selectedIndex)}
-                    y1={INSET}
+                    y1={CHART_INSET}
                     y2={height}
                     stroke={colors.textSoft}
                     strokeDasharray="3 4"
@@ -209,13 +208,13 @@ const styles = StyleSheet.create({
   axisLabels: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: INSET,
+    paddingHorizontal: CHART_INSET,
     marginTop: spacing.xs,
   },
   label: {
     color: colors.textMuted,
     fontSize: typography.size.small,
-    lineHeight: 2 * INSET,
+    lineHeight: 2 * CHART_INSET,
     fontVariant: ["tabular-nums"],
   },
   emptyState: {

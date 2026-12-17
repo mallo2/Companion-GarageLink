@@ -9,11 +9,10 @@ import { useAppIsActive } from "../../hooks/useAppIsActive";
 import { SensorHistory } from "../sensors/SensorHistory";
 import { ToolInventory } from "../tools/ToolInventory";
 import { DashboardOverview } from "./DashboardOverview";
-import {
-  DashboardConnection,
-  DashboardSyncStatus,
-  DemoModeToggle,
-} from "./DashboardStatus";
+import { DashboardConnection } from "./components/DashboardConnection";
+import { DashboardSyncStatus } from "./components/DashboardSyncStatus";
+import { DemoModeToggle } from "./components/DemoModeToggle";
+import { getReadingStatus } from "./dashboardData";
 import { useDashboardData } from "./useDashboardData";
 
 export function DashboardScreen() {
@@ -25,7 +24,7 @@ export function DashboardScreen() {
   const [particleChannel, setParticleChannel] = useState<ParticleChannel>("fp");
   const { data, error, refreshing, onRefresh, demoMode, toggleDemoMode } =
     useDashboardData(active);
-  const status = demoMode ? "simulated" : error ? "offline" : "live";
+  const status = getReadingStatus(demoMode, error);
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>

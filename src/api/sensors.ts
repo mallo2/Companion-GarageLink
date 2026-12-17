@@ -27,6 +27,12 @@ function parseParticles(payload: unknown): ParticlesReading | null {
     : null;
 }
 
+function parseReadingTime(entry: unknown): string | null {
+  const time =
+    isJsonObject(entry) && typeof entry.time === "string" ? entry.time.trim() : "";
+  return time.includes("T") && Number.isFinite(Date.parse(time)) ? time : null;
+}
+
 function parseHistory<T>(
   payload: unknown,
   key: string,
@@ -40,31 +46,35 @@ function parseHistory<T>(
   for (const entry of entries) {
     const value = parseReading(entry);
     if (value === null) continue;
-    const time = isJsonObject(entry) && typeof entry.time === "string" ? entry.time.trim() : "";
-    history.push({
-      value,
-      time: time.includes("T") && Number.isFinite(Date.parse(time)) ? time : null,
-    });
+    history.push({ value, time: parseReadingTime(entry) });
   }
   return history;
 }
 
-export async function getTemperature(signal?: AbortSignal) {
+export async function getTemperature(
+  signal?: AbortSignal,
+): Promise<number | null> {
   const payload = await requestJson("/temperature", { signal, allowNotFound: true });
   return parseTemperature(payload);
 }
 
-export async function getTemperatureHistory(signal?: AbortSignal) {
+export async function getTemperatureHistory(
+  signal?: AbortSignal,
+): Promise<HistoryReading<number>[]> {
   const payload = await requestJson("/temperature/history", { signal });
   return parseHistory(payload, "temperatureValues", parseTemperature);
 }
 
-export async function getParticles(signal?: AbortSignal) {
+export async function getParticles(
+  signal?: AbortSignal,
+): Promise<ParticlesReading | null> {
   const payload = await requestJson("/particle", { signal, allowNotFound: true });
   return parseParticles(payload);
 }
 
-export async function getParticlesHistory(signal?: AbortSignal) {
+export async function getParticlesHistory(
+  signal?: AbortSignal,
+): Promise<HistoryReading<ParticlesReading>[]> {
   const payload = await requestJson("/particle/history", { signal });
   return parseHistory(payload, "particleValues", parseParticles);
 }

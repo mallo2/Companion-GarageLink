@@ -8,7 +8,8 @@ export type AppIconName =
   | "server"
   | "signal"
   | "thermometer"
-  | "tools";
+  | "tools"
+  | "weight";
 
 type AppIconProps = {
   name: AppIconName;
@@ -53,6 +54,12 @@ const ICON_SHAPES: Record<AppIconName, ReactNode> = {
   thermometer: <Path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" />,
   tools: (
     <Path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z" />
+  ),
+  weight: (
+    <>
+      <Circle cx="12" cy="5" r="3" />
+      <Path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.5 8Z" />
+    </>
   ),
 };
 

@@ -30,6 +30,7 @@ test("keeps the time of overlapping demo samples when the history advances", () 
 
   expect(next.temperatureHistory.slice(0, -1)).toEqual(first.temperatureHistory.slice(1));
   expect(next.particlesHistory.slice(0, -1)).toEqual(first.particlesHistory.slice(1));
+  expect(next.weightHistory.slice(0, -1)).toEqual(first.weightHistory.slice(1));
   expect(next.temperatureHistory.at(-1)?.time).toBe(
     new Date(start + DASHBOARD_REFRESH_INTERVAL_MS).toISOString(),
   );

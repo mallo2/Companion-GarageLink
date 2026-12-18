@@ -27,6 +27,12 @@ function parseParticles(payload: unknown): ParticlesReading | null {
     : null;
 }
 
+function parseWeight(payload: unknown): number | null {
+  return isJsonObject(payload) && isFiniteNumber(payload.weight)
+    ? payload.weight
+    : null;
+}
+
 function parseReadingTime(entry: unknown): string | null {
   const time =
     isJsonObject(entry) && typeof entry.time === "string" ? entry.time.trim() : "";
@@ -38,6 +44,7 @@ function parseHistory<T>(
   key: string,
   parseReading: (value: unknown) => T | null,
 ): HistoryReading<T>[] {
+  if (payload === null) return [];
   if (!isJsonObject(payload)) throw new Error("Invalid sensor history.");
   const entries = payload[key];
   if (entries == null) return [];
@@ -61,7 +68,10 @@ export async function getTemperature(
 export async function getTemperatureHistory(
   signal?: AbortSignal,
 ): Promise<HistoryReading<number>[]> {
-  const payload = await requestJson("/temperature/history", { signal });
+  const payload = await requestJson("/temperature/history", {
+    signal,
+    allowNotFound: true,
+  });
   return parseHistory(payload, "temperatureValues", parseTemperature);
 }
 
@@ -75,6 +85,24 @@ export async function getParticles(
 export async function getParticlesHistory(
   signal?: AbortSignal,
 ): Promise<HistoryReading<ParticlesReading>[]> {
-  const payload = await requestJson("/particle/history", { signal });
+  const payload = await requestJson("/particle/history", {
+    signal,
+    allowNotFound: true,
+  });
   return parseHistory(payload, "particleValues", parseParticles);
+}
+
+export async function getWeight(signal?: AbortSignal): Promise<number | null> {
+  const payload = await requestJson("/weight", { signal, allowNotFound: true });
+  return parseWeight(payload);
+}
+
+export async function getWeightHistory(
+  signal?: AbortSignal,
+): Promise<HistoryReading<number>[]> {
+  const payload = await requestJson("/weight/history", {
+    signal,
+    allowNotFound: true,
+  });
+  return parseHistory(payload, "weightValues", parseWeight);
 }

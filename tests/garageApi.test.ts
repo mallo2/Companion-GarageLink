@@ -33,25 +33,37 @@ test("treats missing readings as absent and drops malformed history entries", as
   fetchMock
     .mockResolvedValueOnce(new Response(null, { status: 404 }))
     .mockResolvedValueOnce(Response.json({ ufp: 1, fp: "7", p: 3 }))
+    .mockResolvedValueOnce(Response.json({ weight: "3" }))
     .mockResolvedValueOnce(
       new Response('{"temperatureValues":[null,{"temperature":0},{"temperature":1e309}]}'),
     )
-    .mockResolvedValueOnce(Response.json({}));
-  const { getTemperature, getParticles, getTemperatureHistory, getParticlesHistory } =
-    jest.requireActual<typeof import("../src/api/sensors")>("../src/api/sensors");
+    .mockResolvedValueOnce(Response.json({}))
+    .mockResolvedValueOnce(new Response(null, { status: 404 }));
+  const {
+    getTemperature,
+    getParticles,
+    getWeight,
+    getTemperatureHistory,
+    getParticlesHistory,
+    getWeightHistory,
+  } = jest.requireActual<typeof import("../src/api/sensors")>("../src/api/sensors");
 
   await expect(getTemperature()).resolves.toBeNull();
   await expect(getParticles()).resolves.toBeNull();
+  await expect(getWeight()).resolves.toBeNull();
   await expect(getTemperatureHistory()).resolves.toEqual([{ value: 0, time: null }]);
   await expect(getParticlesHistory()).resolves.toEqual([]);
+  await expect(getWeightHistory()).resolves.toEqual([]);
 });
 
 test("passes each complete sensor history to the dashboard in API order", async () => {
   const temperatures = Array.from({ length: 100 }, (_, i) => ({ temperature: i }));
   const particles = Array.from({ length: 103 }, (_, i) => ({ ufp: i, fp: i, p: i }));
+  const weights = Array.from({ length: 42 }, (_, i) => ({ weight: i / 2 }));
   const responses: Record<string, unknown> = {
     "/temperature/history": { temperatureValues: temperatures },
     "/particle/history": { particleValues: particles },
+    "/weight/history": { weightValues: weights },
     "/rfid": [],
   };
   fetchMock.mockImplementation(async (url) =>
@@ -66,6 +78,33 @@ test("passes each complete sensor history to the dashboard in API order", async 
     temperatures.map(({ temperature }) => ({ value: temperature, time: null })),
   );
   expect(data.particlesHistory).toEqual(particles.map((value) => ({ value, time: null })));
+  expect(data.weightHistory).toEqual(
+    weights.map(({ weight }) => ({ value: weight, time: null })),
+  );
+});
+
+test("loads the remaining readings and histories when one sensor endpoint fails at launch", async () => {
+  const temperatures = [{ temperature: 21 }, { temperature: 22 }];
+  const responses: Record<string, unknown> = {
+    "/temperature/history": { temperatureValues: temperatures },
+    "/weight/history": { weightValues: [{ weight: 1500 }] },
+  };
+  fetchMock.mockImplementation(async (url) => {
+    const path = new URL(String(url)).pathname;
+    if (path === "/particle/history") return new Response(null, { status: 500 });
+    return Response.json(responses[path] ?? {});
+  });
+  const { loadDashboardData } = jest.requireActual<typeof import("../src/features/dashboard/dashboardData")>(
+    "../src/features/dashboard/dashboardData",
+  );
+
+  const data = await loadDashboardData(new AbortController().signal);
+  expect(data.temperatureHistory).toEqual(temperatures.map(({ temperature }) => ({
+    value: temperature,
+    time: null,
+  })));
+  expect(data.weightHistory).toEqual([{ value: 1500, time: null }]);
+  expect(data.particlesHistory).toEqual([]);
 });
 
 test("keeps each sensor time paired with its value when history contains invalid or legacy entries", async () => {
@@ -81,8 +120,11 @@ test("keeps each sensor time paired with its value when history contains invalid
     }))
     .mockResolvedValueOnce(Response.json({
       particleValues: [{ ...particles }, { ...particles, time }],
+    }))
+    .mockResolvedValueOnce(Response.json({
+      weightValues: [{ weight: 4.2, time }, { weight: "9", time }, { weight: 0, time }],
     }));
-  const { getTemperatureHistory, getParticlesHistory } =
+  const { getTemperatureHistory, getParticlesHistory, getWeightHistory } =
     jest.requireActual<typeof import("../src/api/sensors")>("../src/api/sensors");
 
   await expect(getTemperatureHistory()).resolves.toEqual([
@@ -90,6 +132,9 @@ test("keeps each sensor time paired with its value when history contains invalid
   ]);
   await expect(getParticlesHistory()).resolves.toEqual([
     { value: particles, time: null }, { value: particles, time },
+  ]);
+  await expect(getWeightHistory()).resolves.toEqual([
+    { value: 4.2, time }, { value: 0, time },
   ]);
 });
 

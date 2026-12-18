@@ -31,7 +31,7 @@ export function DashboardScreen() {
       <PageHeader
         eyebrow={demoMode ? "SIMULATION" : "LIVE MONITORING"}
         title="Dashboard"
-        subtitle="Temperature, particle readings and tool inventory for your garage."
+        subtitle="Temperature, particle and weight readings and tool inventory for your garage."
       />
       <DemoModeToggle enabled={demoMode} onToggle={toggleDemoMode} />
       <DashboardConnection error={error} loading={!data} />
@@ -50,6 +50,7 @@ export function DashboardScreen() {
             key={demoMode ? "demo" : "live"}
             temperatureHistory={data.temperatureHistory}
             particlesHistory={data.particlesHistory}
+            weightHistory={data.weightHistory}
             compact={compact}
             particleChannel={particleChannel}
             onSelectParticleChannel={setParticleChannel}

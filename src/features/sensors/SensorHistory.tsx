@@ -13,6 +13,7 @@ import { SensorTrend } from "./SensorTrend";
 type SensorHistoryProps = {
   temperatureHistory: readonly HistoryReading<number>[];
   particlesHistory: readonly HistoryReading<ParticlesReading>[];
+  weightHistory: readonly HistoryReading<number>[];
   compact: boolean;
   particleChannel: ParticleChannel;
   onSelectParticleChannel: (channel: ParticleChannel) => void;
@@ -21,6 +22,7 @@ type SensorHistoryProps = {
 export function SensorHistory({
   temperatureHistory,
   particlesHistory,
+  weightHistory,
   compact,
   particleChannel,
   onSelectParticleChannel,
@@ -76,6 +78,14 @@ export function SensorHistory({
             ))}
           </View>
         </SensorTrend>
+        <SensorTrend
+          title="Weight"
+          icon="weight"
+          readings={weightHistory}
+          unit="g"
+          color={colors.success}
+          style={!compact && styles.historyCardWide}
+        />
       </View>
     </>
   );

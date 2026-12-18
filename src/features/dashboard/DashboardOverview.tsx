@@ -4,6 +4,7 @@ import { spacing } from "../../theme/theme";
 import { ParticlesCard } from "./components/ParticlesCard";
 import { SystemHealthCard } from "./components/SystemHealthCard";
 import { TemperatureCard } from "./components/TemperatureCard";
+import { WeightCard } from "./components/WeightCard";
 import type { DashboardData, ReadingStatus } from "./dashboardData";
 
 type DashboardOverviewProps = {
@@ -26,7 +27,10 @@ export function DashboardOverview({
       />
       <View style={styles.sideColumn}>
         <SystemHealthCard health={data.health} />
-        <ParticlesCard particles={data.particles} />
+        <View style={[styles.smallCards, !compact && styles.smallCardsWide]}>
+          <ParticlesCard particles={data.particles} />
+          <WeightCard weight={data.weight} />
+        </View>
       </View>
     </View>
   );
@@ -43,5 +47,12 @@ const styles = StyleSheet.create({
   sideColumn: {
     flex: 1,
     gap: spacing.lg,
+  },
+  smallCards: {
+    gap: spacing.lg,
+  },
+  smallCardsWide: {
+    flexDirection: "row",
+    alignItems: "stretch",
   },
 });

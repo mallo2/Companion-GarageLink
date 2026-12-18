@@ -7,8 +7,9 @@ function subscribe(onChange: () => void) {
 }
 
 function getSnapshot() {
-  const state = AppState.currentState;
-  return state === null || state === "active";
+  // iOS can report "inactive" or "unknown" briefly while the app is launching,
+  // so only a background state should pause the dashboard polling.
+  return AppState.currentState !== "background";
 }
 
 function getServerSnapshot() {

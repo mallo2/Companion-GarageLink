@@ -9,13 +9,27 @@ dist/
 web-build/
 expo-env.d.ts
 
-# Native
+# Native build output
+/ios/
+/android/
 .kotlin/
+*.aab
+*.apk
+*.ipa
 *.orig.*
+
+# Firebase and signing credentials
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+service-account.json
+credentials.json
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
+*.pem
 *.mobileprovision
 
 # Metro
@@ -28,15 +42,16 @@ yarn-error.*
 
 # macOS
 .DS_Store
-*.pem
 
 # local env files
+.env
+.env.*
 .env*.local
+!/.env.example
 
 # typescript
 *.tsbuildinfo
 
-# generated native folders
-/ios
-/android
-.idea
+# editor settings
+.idea/
+.vscode/
